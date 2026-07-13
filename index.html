@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passaporte Pixel: A Jornada dos Biomas ✈️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- TELA INICIAL -->
+<div class="tela ativa" id="telaInicial">
+    <h1 class="titulo-principal">PASSPORTE PIXEL<br>A JORNADA DOS BIOMAS</h1>
+    <div class="passaporte-menu">
+        <img src="passaporte-pixel.png" alt="Passaporte Pixel Art">
+    </div>
+    <button class="btn-comecar" onclick="iniciarJogo()">COMEÇAR VIAGEM ✈️</button>
+</div>
+
+<!-- TELA DO MAPA -->
+<div class="tela" id="telaMapa">
+    <button class="btn-voltar" onclick="voltarInicio()">← VOLTAR</button>
+    <h2 class="titulo-mapa">SELECIONE SEU DESTINO</h2>
+    <div class="mapa-fundo">
+        <div class="ponto-pais escondido" id="ponto-br" onclick="escolherPais('br')">BR</div>
+        <div class="ponto-pais escondido" id="ponto-es" onclick="escolherPais('es')">ES</div>
+        <div class="ponto-pais escondido" id="ponto-fr" onclick="escolherPais('fr')">FR</div>
+        <div class="ponto-pais escondido" id="ponto-de" onclick="escolherPais('de')">DE</div>
+        <div class="ponto-pais escondido" id="ponto-it" onclick="escolherPais('it')">IT</div>
+        <div class="ponto-pais escondido" id="ponto-gb" onclick="escolherPais('gb')">GB</div>
+        <div class="ponto-pais escondido" id="ponto-ar" onclick="escolherPais('ar')">AR</div>
+        <div class="ponto-pais escondido" id="ponto-uy" onclick="escolherPais('uy')">UY</div>
+        <div class="ponto-pais escondido" id="ponto-us" onclick="escolherPais('us')">US</div>
+        <div class="aviao-mapa" id="aviaoMapa">✈️</div>
+    </div>
+    <div class="aviso-bloqueado" id="avisoBloqueado">🔒 CONCLUA O PAÍS ANTERIOR PRIMEIRO!</div>
+</div>
+
+<!-- CENA DO AEROPORTO -->
+<div class="tela" id="cenaAeroporto">
+    <button class="btn-voltar" onclick="voltarMapa()">← VOLTAR AO MAPA</button>
+    <h2 class="nome-aeroporto" id="nomeAeroporto">AEROPORTO MARIZINHA</h2>
+    <div class="mesa"></div>
+    <div class="passaporte-na-mesa" id="passaporteMesa"></div>
+    <div class="notebook" id="notebook">
+        <div class="tela-inicial-notebook" id="telaInicialNotebook">CLIQUE PARA INICIAR<br>O DESAFIO 📝</div>
+        <div class="conteudo-quiz" id="quiz">
+            <div class="cabecalho-quiz">
+                <span id="nomePais">PAÍS</span>
+                <span id="progresso">1/4</span>
+            </div>
+            <div class="pergunta" id="textoPergunta"></div>
+            <div class="opcoes" id="areaOpcoes"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+    <div class="funcionario" id="funcionario"></div>
+    <div class="portao" id="portao" onclick="voltarMapa()">
+        <span id="numeroPortao">PORTÃO 03</span><br>VOLTAR AO MAPA
+    </div>
+    <div class="aviso-geral" id="avisoGeral"></div>
+</div>
+
+<script>
+const ordemPaises = ['br', 'es', 'fr', 'de', 'it', 'gb', 'ar', 'uy', 'us'];
+let indiceLiberado = 0;
+const nomesAeroportos = { br: "AEROPORTO MARIZINHA", es: "AEROPORTO DE MADRI-BARAJAS", fr: "AEROPORTO PARIS-CHARLES DE GAULLE", de: "AEROPORTO DE FRANCOFURTE", it: "AEROPORTO DE ROMA-FIUMICINO", gb: "AEROPORTO DE LONDRES-HEATHROW", ar: "AEROPORTO DE BUENOS AIRES-EZEIZA", uy: "AEROPORTO DE MONTEVIDEO-CARRASCO", us: "AEROPORTO NOVA YORK-JOHN F. KENNEDY" };
+function gerarPortaoAleatorio() { const num = Math.floor(Math.random() * 99) + 1; return `PORTÃO ${num.toString().padStart(2, '0')}`; }
+const bancoPaises = { br: {nome: "BRASIL", perguntas: [{t: "Qual é a principal ameaça atual à biodiversidade da Floresta Amazônica?", o: ["Mudanças climáticas naturais", "Desmatamento para agropecuária e mineração", "Excesso de chuvas", "Introdução de abelhas europeias"], c: 1},{t: "O Cerrado abrange quantos por cento do território brasileiro?", o: ["Menos de 5%", "Aproximadamente 22%", "Cerca de 50%", "Mais de 70%"], c: 1},{t: "Qual é o único bioma brasileiro presente em todas as regiões do país?", o: ["Amazônia", "Caatinga", "Mata Atlântica", "Cerrado"], c: 2},{t: "Por que a Caatinga possui plantas espinhosas e folhas grossas?", o: ["Para se defender de predadores", "Para armazenar água e evitar perda de umidade", "Para atrair polinizadores", "Para proteger-se do frio"], c: 1}]}, es: {nome: "ESPANHA", perguntas: [{t: "A Andaluzia lembra qual bioma brasileiro?", o: ["Pampa", "Cerrado", "Caatinga", "Amazônia"], c: 2},{t: "A Serra Nevada bloqueia nuvens de qual oceano?", o: ["Pacífico", "Atlântico", "Índico", "Ártico"], c: 1},{t: "Vegetação típica seca da Espanha:", o: ["Florestas altas", "Matagais e estepes", "Manguezais", "Coníferas"], c: 1},{t: "Deserto de Tabernas por causa de:", o: ["Barreiras e baixa altitude", "Calor excessivo", "Poluição", "Seca natural"], c: 0}]}, fr: {nome: "FRANÇA", perguntas: [{t: "Mais biomas por quê?", o: ["Maior tamanho", "Dois oceanos e relevo variado", "Mais calor", "Sem montanhas"], c: 1},{t: "Norte vs Sul da França:", o: ["Sempre verde vs caducifólia", "Caducifólia vs mediterrânea", "Tropical vs tundra", "Iguais"], c: 1},{t: "Alpes mudam vegetação por:", o: ["Altitude", "Chuva", "Calor", "Solo"], c: 1},{t: "Ameaça às florestas:", o: ["Gelo", "Pragas e seca", "Terremotos", "Invasão"], c: 1}]}, de: {nome: "ALEMANHA", perguntas: [{t: "Árvores que perdem folhas:", o: ["Perenifólias", "Caducifólias", "Cactos", "Palmeiras"], c: 1},{t: "Estações definidas por:", o: ["Zona temperada", "Deserto", "Vulcões", "Mar"], c: 0},{t: "Corrente Atlântica Norte:", o: ["Fria e seca", "Quente e úmida", "Neve", "Deserto"], c: 1},{t: "Problema das florestas:", o: ["Seca", "Chuva ácida e doenças", "Inundações", "Solo ruim"], c: 1}]}, it: {nome: "ITÁLIA", perguntas: [{t: "Norte e Sul diferentes por:", o: ["Alpes e latitude", "Vulcões", "Mar", "Tamanho"], c: 0},{t: "Frutos típicos mediterrâneos:", o: ["Coco manga", "Uva azeitona figo", "Abacaxi", "Cacau café"], c: 1},{t: "Apeninos por altitude:", o: ["Só rasteiras", "De floresta a rocha", "Só pinheiros", "Iguais"], c: 1},{t: "Sicília e Sardenha tem:", o: ["Floresta tropical", "Mata de escova", "Tundra", "Pantanal"], c: 1}]}, gb: {nome: "INGLATERRA", perguntas: [{t: "Chuva por causa de:", o: ["Atlântico", "Usinas", "Tamanho", "Polo Sul"], c: 0},{t: "Pouca floresta por:", o: ["Solo", "Desmatamento histórico", "Frio", "Fogo"], c: 1},{t: "Planícies usadas para:", o: ["Reserva", "Pastagem e grãos", "Turismo", "Painéis"], c: 1},{t: "Planta típica úmida:", o: ["Cacto", "Urze", "Palmeira", "Eucalipto"], c: 1}]}, ar: {nome: "ARGENTINA", perguntas: [{t: "Patagônia seca por:", o: ["Andes bloqueiam nuvens", "Amazônia", "Calor", "Europa"], c: 0},{t: "Pampa argentino:", o: ["Mais árido", "Igual", "Menor", "Deserto"], c: 0},{t: "Floresta Misionária igual a:", o: ["Caatinga", "Mata Atlântica", "Cerrado", "Pampa"], c: 1},{t: "Andes criam camadas por:", o: ["Altitude", "Chuva", "Calor", "Solo"], c: 0}]}, uy: {nome: "URUGUAI", perguntas: [{t: "Pouca floresta por:", o: ["Solo raso e vento", "Seco", "Sem água", "Pequeno"], c: 0},{t: "Pampa serve para:", o: ["Mineração", "Pecuária e grãos", "Pesca", "Madeira"], c: 1},{t: "Mar deixa clima:", o: ["Estável", "Quente", "Seco", "Neve"], c: 0},{t: "Rios tem:", o: ["Cactos", "Salgueiros figueiras", "Pinheiros", "Palmeiras"], c: 1}]}, us: {nome: "ESTADOS UNIDOS", perguntas: [{t: "Muitos biomas por:", o: ["Território e relevo", "Calor", "Plano", "Polo"], c: 0},{t: "Corn Belt é:", o: ["Ornamental", "Milho e soja", "Deserto", "Pastagem"], c: 1},{t: "Montanhas Rochosas:", o: ["Bloqueiam chuva", "Iguais", "Mangue", "Tropical"], c: 0},{t: "Alasca tem:", o: ["Tropical", "Tundra", "Cerrado", "Pampa"], c: 1}]} };
+let paisAtual = null, perguntaAtual = 0, notebookAberto = false;
+
+// LIBERA O PRIMEIRO PAÍS AO CARREGAR
+window.onload = () => {
+  setTimeout(() => liberarPais(0), 500);
+};
+
+function liberarPais(indice) {
+  if (indice >= ordemPaises.length) return;
+  const sigla = ordemPaises[indice];
+  const ponto = document.getElementById(`ponto-${sigla}`);
+  ponto.classList.remove('escondido');
+  ponto.classList.add('liberado');
+  ponto.style.animation = 'aparecerPais 0.8s ease-out';
+  setTimeout(() => ponto.style.animation = '', 800);
+}
+
+function embaralharAlternativas(p) { const a = p.o.map((t,i)=>({texto:t, correta:i===p.c})); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+function iniciarJogo() { document.getElementById('telaInicial').classList.remove('ativa'); document.getElementById('telaMapa').classList.add('ativa'); }
+function voltarInicio() { document.getElementById('telaMapa').classList.remove('ativa'); document.getElementById('telaInicial').classList.add('ativa'); }
+
+function escolherPais(sigla) {
+  const ponto = document.getElementById(`ponto-${sigla}`);
+  if (!ponto.classList.contains('liberado')) {
+    const aviso = document.getElementById('avisoBloqueado');
+    aviso.style.display = 'block';
+    setTimeout(() => aviso.style.display = 'none', 2500);
+    return;
+  }
+  const aviao = document.getElementById('aviaoMapa');
+  const mapa = document.querySelector('.mapa-fundo').getBoundingClientRect();
+  const posPonto = ponto.getBoundingClientRect();
+  aviao.classList.add('voando');
+  aviao.style.left = aviao.style.top = '50%';
+  setTimeout(() => {
+    const ang = Math.atan2(posPonto.top - mapa.top - mapa.height/2, posPonto.left - mapa.left - mapa.width/2) * 180 / Math.PI;
+    aviao.style.left = `${posPonto.left - mapa.left + 27}px`;
+    aviao.style.top = `${posPonto.top - mapa.top + 27}px`;
+    aviao.style.transform = `translate(-50%, -50%) rotate(${ang}deg)`;
+    setTimeout(() => {
+      paisAtual = sigla; perguntaAtual = 0; notebookAberto = false;
+      document.getElementById('nomeAeroporto').innerText = nomesAeroportos[sigla];
+      document.getElementById('numeroPortao').innerText = gerarPortaoAleatorio();
+      document.getElementById('telaMapa').classList.remove('ativa');
+      document.getElementById('cenaAeroporto').classList.add('ativa');
+      resetarCena();
+    }, 2200);
+  }, 500);
+}
+
+function voltarMapa() {
+  document.getElementById('cenaAeroporto').classList.remove('ativa');
+  document.getElementById('telaMapa').classList.add('ativa');
+  if (paisAtual) {
+    const pontoAtual = document.getElementById(`ponto-${paisAtual}`);
+    pontoAtual.classList.remove('liberado');
+    pontoAtual.classList.add('concluido');
+    const proximoIndice = ordemPaises.indexOf(paisAtual) + 1;
+    liberarPais(proximoIndice);
+  }
+}
+
+function resetarCena() { document.getElementById('notebook').classList.remove('aberto'); document.getElementById('telaInicialNotebook').style.display='block'; document.getElementById('quiz').style.display='none'; document.getElementById('funcionario').classList.remove('vir'); document.getElementById('portao').classList.remove('visivel'); document.getElementById('avisoGeral').style.display='none'; document.getElementById('passaporteMesa').classList.remove('visivel') }
+document.getElementById('notebook').addEventListener('click',()=>{if(!notebookAberto){notebookAberto=true;document.getElementById('notebook').classList.add('aberto');document.getElementById('telaInicialNotebook').style.display='none';document.getElementById('quiz').style.display='flex';carregarPergunta()}});
+function carregarPergunta() { const d=bancoPaises[paisAtual], p=d.perguntas[perguntaAtual], alt=embaralharAlternativas(p); document.getElementById('nomePais').innerText=d.nome; document.getElementById('progresso').innerText=`${perguntaAtual+1}/4`; document.getElementById('textoPergunta').innerText=p.t; const a=document.getElementById('areaOpcoes'); a.innerHTML=''; document.getElementById('feedback').style.display='none'; alt.forEach(x=>{const b=document.createElement('button');b.className='btn-opcao';b.innerText=x.texto;b.onclick=()=>verificarResposta(x.correta,b);a.appendChild(b)}) }
+function verificarResposta(ok,b) { document.querySelectorAll('.btn-opcao').forEach(x=>x.style.pointerEvents='none'); const fb=document.getElementById('feedback'); fb.style.display='block'; if(ok){b.classList.add('correta');fb.innerText='ACERTOU! ✅';fb.className='feedback sucesso';setTimeout(()=>{perguntaAtual++;if(perguntaAtual>=4)concluirPais();else carregarPergunta()},1500)}else{b.classList.add('errada');fb.innerText='ERROU! Tente novamente ❌';fb.className='feedback erro';setTimeout(()=>{document.querySelectorAll('.btn-opcao').forEach(x=>{x.style.pointerEvents='auto';x.classList.remove('errada','correta')});fb.style.display='none'},1500)} }
+function concluirPais() { const av=document.getElementById('avisoGeral'); av.innerText=`🎉 PARABÉNS! Concluiu o ${bancoPaises[paisAtual].nome}!`; av.style.display='block'; document.getElementById('funcionario').classList.add('vir'); setTimeout(()=>document.getElementById('passaporteMesa').classList.add('visivel'),1000); setTimeout(()=>{document.getElementById('portao').classList.add('visivel');av.innerText='✅ Volte ao mapa para viajar ao próximo destino!'},2000) }
+</script>
+</body>
+</html>
+
